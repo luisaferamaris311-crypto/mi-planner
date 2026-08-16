@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi Planner</title>
+<meta name="theme-color" content="#E8608F">
+<meta name="description" content="Gestor de tareas universitarias, trabajos freelance y autocuidado">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Quicksand:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FFF8F3;
+    --paper:#FFFDFB;
+    --pink:#E8608F;
+    --pink-soft:#FBE1EA;
+    --rose:#B22E63;
+    --lavender:#9C86E0;
+    --lavender-soft:#EDE7FA;
+    --mint:#4FB897;
+    --mint-soft:#E1F5EE;
+    --gold:#D9A441;
+    --gold-soft:#FBF0DA;
+    --ink:#3E2E43;
+    --ink-light:#8A7690;
+    --line:#EEE2E8;
+    --shadow: 0 2px 10px rgba(90,40,60,0.07);
+    --shadow-lg: 0 8px 24px rgba(90,40,60,0.12);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Quicksand',sans-serif;
+    background:var(--cream);
+    color:var(--ink);
+    min-height:100vh;
+    padding-bottom:60px;
+  }
+  h1,h2,h3,.display{font-family:'Poppins',sans-serif;}
+  .mono{font-family:'Space Grotesk',monospace;}
+  svg.ic{width:16px;height:16px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto;vertical-align:-3px;}
+  svg.ic.lg{width:20px;height:20px;}
+  svg.ic.sm{width:13px;height:13px;vertical-align:-2px;}
+
+  /* HEADER */
+  header{
+    padding:30px 20px 16px;
+    text-align:center;
+    border-bottom:1px solid var(--line);
+    background:var(--paper);
+  }
+  header .title{
+    font-size:26px;
+    font-weight:700;
+    color:var(--rose);
+    letter-spacing:0.2px;
+    display:flex;align-items:center;justify-content:center;gap:9px;
+  }
+  header .sub{
+    font-size:13.5px;
+    color:var(--ink-light);
+    margin-top:5px;
+    font-weight:500;
+  }
+  #quote{
+    margin-top:12px;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    background:var(--gold-soft);
+    border:1px solid #EBD8A8;
+    padding:6px 15px;
+    border-radius:8px;
+    font-size:12.5px;
+    font-weight:600;
+    color:#8a6b17;
+  }
+
+  /* NAV */
+  nav{
+    display:flex;
+    gap:2px;
+    justify-content:center;
+    flex-wrap:wrap;
+    padding:0 16px;
+    max-width:900px;
+    margin:0 auto;
+    background:var(--paper);
+    border-bottom:1px solid var(--line);
+    position:sticky;
+    top:0;
+    z-index:50;
+  }
+  .tab{
+    font-family:'Poppins',sans-serif;
+    font-weight:500;
+    font-size:13px;
+    padding:13px 15px 11px;
+    border:none;
+    cursor:pointer;
+    background:transparent;
+    color:var(--ink-light);
+    display:flex;align-items:center;gap:7px;
+    border-bottom:2.5px solid transparent;
+    transition:color .15s, border-color .15s;
+  }
+  .tab.active{
+    color:var(--rose);
+    border-bottom:2.5px solid var(--pink);
+  }
+  .tab:hover{color:var(--rose);}
+
+  main{
+    max-width:900px;
+    margin:18px auto;
+    padding:0 16px;
+  }
+  .section{display:none;animation:fadein .2s ease;}
+  .section.active{display:block;}
+  @keyframes fadein{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+
+  .card{
+    background:var(--paper);
+    border-radius:14px;
+    padding:18px 20px;
+    box-shadow:var(--shadow);
+    margin-bottom:16px;
+    border:1px solid var(--line);
+  }
+  .card h2{
+    margin:0 0 12px;
+    font-size:16px;
+    font-weight:600;
+    color:var(--ink);
+    display:flex;align-items:center;gap:8px;
+  }
+  .card h2 svg.ic{color:var(--pink);}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  @media (max-width:640px){.grid2{grid-template-columns:1fr;}}
+
+  /* dashboard stat cards */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px;}
+  @media (max-width:700px){.stats{grid-template-columns:repeat(2,1fr);}}
+  .stat{
+    border-radius:14px;padding:14px;
+    box-shadow:var(--shadow);
+    border:1px solid var(--line);
+    background:var(--paper);
+  }
+  .stat .icwrap{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;margin-bottom:8px;}
+  .stat .num{font-family:'Poppins';font-size:21px;font-weight:700;}
+  .stat .lbl{font-size:11px;font-weight:600;margin-top:2px;color:var(--ink-light);}
+  .stat.pink .icwrap{background:var(--pink-soft);color:var(--rose);}
+  .stat.lav .icwrap{background:var(--lavender-soft);color:#5C3FC4;}
+  .stat.mint .icwrap{background:var(--mint-soft);color:#1E8A63;}
+  .stat.gold .icwrap{background:var(--gold-soft);color:#8a6b17;}
+  .stat.pink .num{color:var(--rose);}
+  .stat.lav .num{color:#5C3FC4;}
+  .stat.mint .num{color:#1E8A63;}
+  .stat.gold .num{color:#8a6b17;}
+
+  .alert{
+    background:var(--pink-soft);
+    border:1px solid #F3C4D6;
+    border-radius:14px;
+    padding:14px 16px;
+    margin-bottom:16px;
+    font-weight:600;
+    font-size:13.5px;
+    color:var(--rose);
+    box-shadow:var(--shadow);
+    display:flex;gap:10px;
+  }
+  .alert .ic{margin-top:1px;color:var(--rose);}
+  .alert ul{margin:6px 0 0;padding-left:18px;font-weight:500;font-size:13px;}
+  .alert.empty{background:var(--mint-soft);border-color:#BFE7D8;color:#1E8A63;}
+  .alert.empty .ic{color:#1E8A63;}
+
+  /* forms */
+  label{font-size:12px;font-weight:600;color:var(--ink-light);display:block;margin-bottom:3px;}
+  input,select,textarea{
+    width:100%;
+    font-family:'Quicksand',sans-serif;
+    font-size:14px;
+    padding:9px 11px;
+    border-radius:8px;
+    border:1px solid var(--line);
+    background:var(--cream);
+    color:var(--ink);
+    outline:none;
+    margin-bottom:10px;
+  }
+  input:focus,select:focus,textarea:focus{border-color:var(--pink);}
+  .btn{
+    font-family:'Poppins';
+    font-weight:600;
+    font-size:13px;
+    padding:10px 18px;
+    border-radius:9px;
+    border:none;
+    cursor:pointer;
+    background:var(--pink);
+    color:white;
+    display:inline-flex;align-items:center;gap:7px;
+    transition:background .15s, transform .1s;
+  }
+  .btn:hover{background:var(--rose);}
+  .btn:active{transform:scale(0.98);}
+  .btn.gold{background:var(--gold);color:#5a4310;}
+  .btn.gold:hover{background:#c4923a;}
+  .btn.mint{background:var(--mint);color:#0d5c3f;}
+  .btn.mint:hover{background:#3fa384;}
+  .btn.ghost{background:transparent;color:var(--ink-light);border:1px solid var(--line);}
+  .btn.ghost:hover{background:var(--cream);color:var(--ink);}
+  .btn.small{padding:6px 11px;font-size:11.5px;}
+
+  .sort-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+
+  /* task items */
+  .task{
+    display:flex;align-items:center;gap:10px;
+    background:var(--cream);
+    border-radius:10px;
+    padding:10px 12px;
+    margin-bottom:8px;
+    border:1px solid var(--line);
+  }
+  .task.done{opacity:.55;}
+  .task.done .tname{text-decoration:line-through;}
+  .task.urgent{border-color:var(--gold);background:var(--gold-soft);}
+  .task input[type=checkbox]{width:18px;height:18px;flex:0 0 auto;margin:0;accent-color:var(--pink);cursor:pointer;}
+  .task .body{flex:1;min-width:0;}
+  .tname{font-weight:700;font-size:14px;}
+  .tmeta{font-size:11px;color:var(--ink-light);margin-top:3px;display:flex;gap:7px;flex-wrap:wrap;}
+  .chip{
+    display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:6px;font-size:10.5px;font-weight:700;
+  }
+  .chip.dur{background:var(--lavender-soft);color:#5C3FC4;}
+  .chip.mat{background:var(--pink-soft);color:var(--rose);}
+  .chip.date{background:var(--mint-soft);color:#1E8A63;}
+  .chip.date.warn{background:var(--gold-soft);color:#8a6b17;}
+  .del{background:none;border:none;cursor:pointer;color:var(--ink-light);flex:0 0 auto;padding:4px;border-radius:6px;}
+  .del:hover{color:var(--rose);background:var(--pink-soft);}
+  .empty-msg{text-align:center;color:var(--ink-light);font-size:13px;padding:18px 0;font-weight:500;}
+
+  /* horario table */
+  table.horario{width:100%;border-collapse:collapse;font-size:11px;margin-top:6px;}
+  table.horario th{background:var(--pink-soft);color:var(--rose);padding:6px 3px;font-weight:700;}
+  table.horario td{padding:4px 3px;text-align:center;vertical-align:top;border-bottom:1px solid var(--line);}
+  .clase-block{
+    background:var(--lavender-soft);color:#5C3FC4;border-radius:6px;padding:3px 4px;font-weight:700;font-size:9.5px;margin-bottom:2px;
+  }
+  .clase-list-item{
+    display:flex;justify-content:space-between;align-items:center;
+    background:var(--cream);border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin-bottom:6px;font-size:13px;
+  }
+
+  /* trabajos */
+  .job{
+    display:flex;justify-content:space-between;align-items:center;gap:10px;
+    background:var(--cream);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;
+  }
+  .job .valor{font-family:'Space Grotesk';font-weight:700;color:var(--rose);font-size:15px;}
+  .job.pagado .valor{color:#1E8A63;}
+  .job.pagado{opacity:.7;}
+  .total-box{
+    background:var(--gold-soft);border:1px solid #EBD8A8;border-radius:12px;padding:12px 16px;text-align:center;margin-bottom:14px;
+  }
+  .total-box .lbl{font-size:12px;font-weight:600;color:#8a6b17;display:flex;align-items:center;justify-content:center;gap:6px;}
+  .total-box .amount{font-family:'Poppins';font-size:22px;font-weight:700;color:#8a6b17;margin-top:2px;}
+
+  /* autocuidado */
+  .sc-cat-title{font-size:11.5px;font-weight:700;color:var(--ink-light);margin:14px 0 6px;text-transform:uppercase;letter-spacing:.6px;display:flex;align-items:center;gap:6px;}
+  .sc-item{
+    display:flex;align-items:center;gap:8px;
+    background:var(--mint-soft);border-radius:10px;padding:8px 12px;margin-bottom:6px;
+  }
+  .sc-item.done{opacity:.5;}
+  .sc-item.done .scname{text-decoration:line-through;}
+  .sc-item input[type=checkbox]{accent-color:#1E8A63;width:17px;height:17px;}
+  #suggestBox{
+    margin-top:10px;padding:14px;border-radius:12px;background:var(--lavender-soft);
+    text-align:center;font-weight:700;color:#5C3FC4;display:none;
+    align-items:center;justify-content:center;gap:8px;
+  }
+
+  /* calendar */
+  .cal-nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+  .cal-nav .month-label{font-family:'Poppins';font-weight:600;font-size:15px;color:var(--ink);text-transform:capitalize;}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;}
+  .cal-dow{text-align:center;font-size:10px;font-weight:700;color:var(--ink-light);padding-bottom:2px;}
+  .cal-day{
+    aspect-ratio:1/0.9;border-radius:8px;background:var(--cream);border:1px solid var(--line);
+    padding:4px;cursor:pointer;font-size:12px;font-weight:700;position:relative;
+    display:flex;flex-direction:column;align-items:center;
+  }
+  .cal-day.other{opacity:.3;cursor:default;}
+  .cal-day.today{border-color:var(--pink);background:var(--pink-soft);}
+  .cal-day.selected{outline:2px solid var(--rose);}
+  .dots{display:flex;gap:2px;margin-top:3px;flex-wrap:wrap;justify-content:center;}
+  .dot{width:5px;height:5px;border-radius:50%;}
+  .dot.c{background:var(--lavender);}
+  .dot.t{background:var(--pink);}
+  .dot.j{background:var(--gold);}
+
+  #agenda{margin-top:16px;}
+  .hour-row{display:flex;gap:8px;border-bottom:1px solid var(--line);padding:6px 0;font-size:12.5px;}
+  .hour-label{width:52px;flex:0 0 auto;color:var(--ink-light);font-family:'Space Grotesk';font-weight:600;padding-top:2px;}
+  .hour-content{flex:1;min-width:0;}
+  .hour-item{
+    background:var(--lavender-soft);color:#5C3FC4;border-radius:6px;padding:4px 8px;font-weight:700;font-size:11.5px;margin-bottom:3px;display:inline-flex;align-items:center;gap:5px;
+  }
+  .hour-item.manual{background:var(--gold-soft);color:#8a6b17;}
+  .hour-add{background:none;border:1px dashed var(--line);color:var(--ink-light);border-radius:6px;padding:3px 9px;font-size:11px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;}
+  .hour-add:hover{border-color:var(--pink);color:var(--rose);}
+  .day-banner{background:var(--pink-soft);color:var(--rose);border-radius:8px;padding:8px 12px;margin-bottom:8px;font-size:12px;font-weight:700;display:flex;align-items:center;gap:7px;}
+
+  ::placeholder{color:#C8B5C2;}
+  #loadOverlay{position:fixed;inset:0;background:var(--cream);display:flex;align-items:center;justify-content:center;gap:8px;font-family:'Poppins';color:var(--rose);font-size:15px;font-weight:600;z-index:999;}
+</style>
+</head>
+<body>
+
+<div id="loadOverlay">Cargando tu planner...</div>
+
+<header>
+  <div class="title" id="headerTitle">Mi Planner</div>
+  <div class="sub">Universidad, freelance y bienestar en un solo lugar</div>
+  <div id="quote"></div>
+</header>
+
+<nav id="navBar"></nav>
+
+<main>
+
+  <!-- DASHBOARD -->
+  <section class="section active" id="sec-dashboard">
+    <div class="stats" id="statsGrid"></div>
+    <div id="alertBox"></div>
+    <div class="card">
+      <h2 id="dashListTitle"></h2>
+      <div id="dashTaskList"></div>
+    </div>
+  </section>
+
+  <!-- UNIVERSIDAD -->
+  <section class="section" id="sec-uni">
+    <div class="card">
+      <h2 id="uniFormTitle"></h2>
+      <div class="grid2">
+        <div><label>Nombre de la tarea</label><input id="uniNombre" placeholder="Ej: Informe de laboratorio"></div>
+        <div><label>Materia</label><input id="uniMateria" list="materiasList" placeholder="Ej: Electromagnetismo"></div>
+        <datalist id="materiasList"></datalist>
+        <div><label>Duración estimada (horas)</label><input id="uniDuracion" type="number" min="0.5" step="0.5" placeholder="2"></div>
+        <div><label>Fecha límite</label><input id="uniFecha" type="date"></div>
+      </div>
+      <label>Notas (opcional)</label>
+      <textarea id="uniNotas" rows="2" placeholder="Detalles, links, requisitos..."></textarea>
+      <button class="btn" onclick="addTareaUni()" id="uniAddBtn"></button>
+    </div>
+    <div class="card">
+      <div class="sort-row">
+        <h2 style="margin:0;" id="uniPendTitle"></h2>
+        <button class="btn ghost" onclick="toggleSortUni()" id="sortBtn"></button>
+      </div>
+      <div id="uniPendList"></div>
+    </div>
+    <div class="card">
+      <h2 id="uniDoneTitle"></h2>
+      <div id="uniDoneList"></div>
+    </div>
+  </section>
+
+  <!-- HORARIO -->
+  <section class="section" id="sec-horario">
+    <div class="card">
+      <h2 id="claseFormTitle"></h2>
+      <div class="grid2">
+        <div><label>Materia</label><input id="hMateria" placeholder="Ej: Ecuaciones Diferenciales"></div>
+        <div><label>Día</label>
+          <select id="hDia">
+            <option value="1">Lunes</option><option value="2">Martes</option><option value="3">Miércoles</option>
+            <option value="4">Jueves</option><option value="5">Viernes</option><option value="6">Sábado</option>
+            <option value="0">Domingo</option>
+          </select>
+        </div>
+        <div><label>Hora inicio</label><input id="hInicio" type="time" value="07:00"></div>
+        <div><label>Hora fin</label><input id="hFin" type="time" value="09:00"></div>
+      </div>
+      <label>Lugar / campus (opcional)</label>
+      <input id="hLugar" placeholder="Ej: Sede Tecnológica">
+      <button class="btn" onclick="addClase()" id="claseAddBtn"></button>
+    </div>
+    <div class="card">
+      <h2 id="claseListTitle"></h2>
+      <div id="claseList"></div>
+    </div>
+    <div class="card">
+      <h2 id="weekViewTitle"></h2>
+      <div style="overflow-x:auto;"><table class="horario" id="horarioTable"></table></div>
+    </div>
+  </section>
+
+  <!-- TRABAJOS -->
+  <section class="section" id="sec-trabajos">
+    <div class="card">
+      <h2 id="trabajoFormTitle"></h2>
+      <div class="grid2">
+        <div><label>Cliente</label><input id="tCliente" placeholder="Ej: Nexus Nova Education"></div>
+        <div><label>Valor (COP)</label><input id="tValor" type="number" min="0" placeholder="500000"></div>
+        <div><label>Fecha</label><input id="tFecha" type="date"></div>
+        <div><label>Descripción</label><input id="tDesc" placeholder="Ej: Landing page evento"></div>
+      </div>
+      <button class="btn" onclick="addTrabajo()" id="trabajoAddBtn"></button>
+    </div>
+    <div class="card">
+      <div class="total-box">
+        <div class="lbl" id="totalLbl"></div>
+        <div class="amount" id="totalPendiente">$0</div>
+      </div>
+      <h2 id="pendPagoTitle"></h2>
+      <div id="trabajoPendList"></div>
+    </div>
+    <div class="card">
+      <h2 id="historialTitle"></h2>
+      <div id="trabajoPagadoList"></div>
+    </div>
+  </section>
+
+  <!-- AUTOCUIDADO -->
+  <section class="section" id="sec-autocuidado">
+    <div class="card">
+      <h2 id="scFormTitle"></h2>
+      <div class="grid2">
+        <div><label>Nombre</label><input id="scNombre" placeholder="Ej: Ver un capítulo de mi serie"></div>
+        <div><label>Categoría</label>
+          <select id="scCategoria">
+            <option value="ocio">Ocio</option>
+            <option value="autocuidado">Autocuidado</option>
+            <option value="hobby">Hobby</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn mint" onclick="addSelfcare()" id="scAddBtn"></button>
+    </div>
+    <div class="card">
+      <h2 id="scListTitle"></h2>
+      <button class="btn gold" onclick="sugerirActividad()" id="scSuggestBtn"></button>
+      <div id="suggestBox"></div>
+      <div id="selfcareLists"></div>
+    </div>
+  </section>
+
+  <!-- CALENDARIO -->
+  <section class="section" id="sec-calendario">
+    <div class="card">
+      <div class="cal-nav">
+        <button class="btn ghost small" onclick="changeMonth(-1)" id="prevMonthBtn"></button>
+        <div class="month-label" id="monthLabel"></div>
+        <button class="btn ghost small" onclick="changeMonth(1)" id="nextMonthBtn"></button>
+      </div>
+      <div class="cal-grid" id="calDow"></div>
+      <div class="cal-grid" id="calGrid" style="margin-top:4px;"></div>
+    </div>
+    <div class="card" id="agendaCard" style="display:none;">
+      <h2 id="agendaTitle"></h2>
+      <div id="agendaBanner"></div>
+      <div id="agenda"></div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+/* ---------------- ICONS (feather-style inline SVG, professional line icons) ---------------- */
+const ICONS = {
+  home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/>',
+  cap: '<path d="M2 9 12 4l10 5-10 5-10-5Z"/><path d="M6 11v5c0 1.5 2.5 3 6 3s6-1.5 6-3v-5"/><path d="M22 9v6"/>',
+  calendar: '<rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9.5h18"/><path d="M8 2.5v4"/><path d="M16 2.5v4"/>',
+  wallet: '<path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v2"/><path d="M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2Z"/><circle cx="17" cy="14" r="1.3"/>',
+  heart: '<path d="M12 20.5s-7.5-4.6-10-9.4C.5 7.8 2.4 4.5 6 4.5c2.1 0 3.5 1.1 6 3.6 2.5-2.5 3.9-3.6 6-3.6 3.6 0 5.5 3.3 4 6.6-2.5 4.8-10 9.4-10 9.4Z"/>',
+  plus: '<path d="M12 5v14"/><path d="M5 12h14"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  x: '<path d="M18 6 6 18"/><path d="M6 6l12 12"/>',
+  alert: '<path d="M10.6 3.9 1.8 19a1.7 1.7 0 0 0 1.5 2.6h17.4a1.7 1.7 0 0 0 1.5-2.6L13.4 3.9a1.7 1.7 0 0 0-2.8 0Z"/><path d="M12 9.5v4"/><path d="M12 17.2h.01"/>',
+  clock: '<circle cx="12" cy="12" r="9.2"/><path d="M12 7v5l3.5 2"/>',
+  book: '<path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5Z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>',
+  pin: '<path d="M12 21.5s7-6.2 7-12.2a7 7 0 1 0-14 0c0 6 7 12.2 7 12.2Z"/><circle cx="12" cy="9.3" r="2.4"/>',
+  briefcase: '<rect x="2.5" y="7.5" width="19" height="12.5" rx="2"/><path d="M8 7.5v-2A1.8 1.8 0 0 1 9.8 3.7h4.4A1.8 1.8 0 0 1 16 5.5v2"/><path d="M2.5 13h19"/>',
+  sparkles: '<path d="M11 2.5 12.5 8 18 9.5 12.5 11l-1.5 5.5L9.5 11 4 9.5 9.5 8Z"/><path d="M19 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8Z"/>',
+  chevLeft: '<path d="M15 4.5 6.5 12l8.5 7.5"/>',
+  chevRight: '<path d="M9 4.5 17.5 12 9 19.5"/>',
+  list: '<path d="M9 6h12"/><path d="M9 12h12"/><path d="M9 18h12"/><path d="M4 6h.01"/><path d="M4 12h.01"/><path d="M4 18h.01"/>',
+  arrows: '<path d="M8 21V7"/><path d="M4 11l4-4 4 4"/><path d="M16 3v14"/><path d="M12 13l4 4 4-4"/>',
+  hourglass: '<path d="M6 2.5h12"/><path d="M6 21.5h12"/><path d="M7 2.5v3.2c0 2 2.1 3.5 5 6.3 2.9-2.8 5-4.3 5-6.3V2.5"/><path d="M7 21.5v-3.2c0-2 2.1-3.5 5-6.3 2.9 2.8 5 4.3 5 6.3v3.2"/>',
+  spa: '<path d="M12 21.5c-4.5 0-7-3.5-7-7.5 0-3 2-6 7-11 5 5 7 8 7 11 0 4-2.5 7.5-7 7.5Z"/>',
+  film: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M8 4v20"/><path d="M16 4v20" transform="translate(0,-4)"/>',
+  palette: '<path d="M12 2.5a9.5 9.5 0 1 0 0 19c1.2 0 2-1 2-2.1 0-.6-.2-1-.5-1.4-.3-.4-.5-.8-.5-1.4 0-1.1.9-2 2-2H17a4.5 4.5 0 0 0 4.5-4.5c0-4.2-4.3-7.6-9.5-7.6Z"/><circle cx="7.5" cy="11.5" r="1.1"/><circle cx="10.5" cy="7.5" r="1.1"/><circle cx="15.5" cy="8" r="1.1"/>',
+};
+function icon(name, cls){ return `<svg class="ic ${cls||''}" viewBox="0 0 24 24">${ICONS[name]||''}</svg>`; }
+
+/* ---------------- DATA ---------------- */
+let DATA = { tasksUni: [], horario: [], trabajos: [], selfcare: [], eventosManual: [], sortUniAsc: true };
+const STORAGE_KEY = 'planner-data';
+const DIAS = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+const DIAS_CORTO = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+const HORAS = []; for(let h=6;h<=22;h++) HORAS.push(h);
+
+const FRASES = [
+  "Vas al ritmo correcto para ti, no el de otros.",
+  "Un paso pequeño hoy también cuenta.",
+  "Puedes con esto: respira y empieza.",
+  "El progreso constante gana al perfeccionismo.",
+  "Hoy también mereces un descanso.",
+  "Cada tarea terminada es una victoria.",
+  "Tu esfuerzo de hoy construye tu tranquilidad futura."
+];
+
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function money(n){ return '$' + Math.round(n).toLocaleString('es-CO'); }
+function todayISO(){ const d=new Date(); d.setHours(0,0,0,0); return d.toISOString().slice(0,10); }
+function daysUntil(dateStr){
+  if(!dateStr) return null;
+  const today = new Date(); today.setHours(0,0,0,0);
+  const target = new Date(dateStr+'T00:00:00');
+  return Math.round((target-today)/86400000);
+}
+function escapeHtml(str){
+  if(!str) return '';
+  return str.replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+/* ---------------- STATIC UI TEXT (icons + labels) ---------------- */
+function buildStaticUI(){
+  document.getElementById('headerTitle').innerHTML = icon('sparkles','lg') + ' Mi Planner';
+  document.getElementById('navBar').innerHTML = `
+    <button class="tab active" data-tab="dashboard">${icon('home')} Resumen</button>
+    <button class="tab" data-tab="uni">${icon('cap')} Universidad</button>
+    <button class="tab" data-tab="horario">${icon('calendar')} Horario</button>
+    <button class="tab" data-tab="trabajos">${icon('wallet')} Trabajos</button>
+    <button class="tab" data-tab="autocuidado">${icon('heart')} Autocuidado</button>
+    <button class="tab" data-tab="calendario">${icon('calendar')} Calendario</button>
+  `;
+  document.querySelectorAll('.tab').forEach(t=>{
+    t.addEventListener('click', ()=>{
+      document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+      document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));
+      t.classList.add('active');
+      document.getElementById('sec-'+t.dataset.tab).classList.add('active');
+    });
+  });
+  document.getElementById('dashListTitle').innerHTML = icon('hourglass') + ' Tareas más cortas primero';
+  document.getElementById('uniFormTitle').innerHTML = icon('plus') + ' Nueva tarea';
+  document.getElementById('uniAddBtn').innerHTML = icon('plus') + ' Agregar tarea';
+  document.getElementById('uniPendTitle').innerHTML = icon('book') + ' Pendientes';
+  document.getElementById('uniDoneTitle').innerHTML = icon('check') + ' Hechas';
+  document.getElementById('claseFormTitle').innerHTML = icon('plus') + ' Agregar clase';
+  document.getElementById('claseAddBtn').innerHTML = icon('plus') + ' Agregar clase';
+  document.getElementById('claseListTitle').innerHTML = icon('list') + ' Tus clases';
+  document.getElementById('weekViewTitle').innerHTML = icon('calendar') + ' Vista semanal';
+  document.getElementById('trabajoFormTitle').innerHTML = icon('plus') + ' Nuevo trabajo';
+  document.getElementById('trabajoAddBtn').innerHTML = icon('plus') + ' Agregar trabajo';
+  document.getElementById('totalLbl').innerHTML = icon('wallet') + ' Total pendiente de cobrar';
+  document.getElementById('pendPagoTitle').innerHTML = icon('clock') + ' Pendientes de pago';
+  document.getElementById('historialTitle').innerHTML = icon('check') + ' Historial de pagos';
+  document.getElementById('scFormTitle').innerHTML = icon('plus') + ' Agregar actividad';
+  document.getElementById('scAddBtn').innerHTML = icon('plus') + ' Agregar';
+  document.getElementById('scListTitle').innerHTML = icon('spa') + ' Tu lista para no saturarte';
+  document.getElementById('scSuggestBtn').innerHTML = icon('sparkles') + ' Sugiéreme algo ahora';
+  document.getElementById('prevMonthBtn').innerHTML = icon('chevLeft') + ' Anterior';
+  document.getElementById('nextMonthBtn').innerHTML = 'Siguiente ' + icon('chevRight');
+  document.getElementById('agendaTitle').innerHTML = icon('calendar') + ' Agenda del día';
+}
+
+async function loadData(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      const parsed = JSON.parse(raw);
+      DATA = Object.assign(DATA, parsed);
+    }
+  }catch(e){ console.log('Sin datos previos, empezando de cero.'); }
+  document.getElementById('loadOverlay').style.display='none';
+  document.getElementById('quote').innerHTML = icon('sparkles','sm') + ' ' + FRASES[Math.floor(Math.random()*FRASES.length)];
+  renderAll();
+}
+async function saveData(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(DATA));
+  }catch(e){ console.error('Error guardando', e); }
+}
+
+/* ---------------- UNIVERSIDAD ---------------- */
+function addTareaUni(){
+  const nombre = document.getElementById('uniNombre').value.trim();
+  const materia = document.getElementById('uniMateria').value.trim();
+  const duracion = parseFloat(document.getElementById('uniDuracion').value);
+  const fecha = document.getElementById('uniFecha').value;
+  const notas = document.getElementById('uniNotas').value.trim();
+  if(!nombre || !duracion){ alert('Ponle nombre y duración a la tarea.'); return; }
+  DATA.tasksUni.push({id:uid(), nombre, materia, duracion, fecha, notas, hecha:false});
+  ['uniNombre','uniMateria','uniDuracion','uniFecha','uniNotas'].forEach(id=>document.getElementById(id).value='');
+  saveData(); renderAll();
+}
+function toggleTareaUni(id){
+  const t = DATA.tasksUni.find(x=>x.id===id); if(t) t.hecha = !t.hecha;
+  saveData(); renderAll();
+}
+function delTareaUni(id){
+  DATA.tasksUni = DATA.tasksUni.filter(x=>x.id!==id);
+  saveData(); renderAll();
+}
+function toggleSortUni(){
+  DATA.sortUniAsc = !DATA.sortUniAsc;
+  saveData(); renderAll();
+}
+function sortedPendientes(){
+  const arr = DATA.tasksUni.filter(t=>!t.hecha);
+  arr.sort((a,b)=> DATA.sortUniAsc ? a.duracion-b.duracion : b.duracion-a.duracion);
+  return arr;
+}
+function taskHTML(t){
+  const dleft = daysUntil(t.fecha);
+  const urgent = dleft!==null && dleft<=2 && dleft>=0;
+  return `<div class="task ${t.hecha?'done':''} ${urgent?'urgent':''}">
+    <input type="checkbox" ${t.hecha?'checked':''} onchange="toggleTareaUni('${t.id}')">
+    <div class="body">
+      <div class="tname">${escapeHtml(t.nombre)}</div>
+      <div class="tmeta">
+        <span class="chip dur">${icon('clock','sm')} ${t.duracion}h</span>
+        ${t.materia?`<span class="chip mat">${icon('book','sm')} ${escapeHtml(t.materia)}</span>`:''}
+        ${t.fecha?`<span class="chip date ${urgent?'warn':''}">${urgent?icon('alert','sm'):icon('calendar','sm')} ${t.fecha}${dleft!==null?` (${dleft<0?'vencida':dleft===0?'hoy':dleft+'d'})`:''}</span>`:''}
+      </div>
+    </div>
+    <button class="del" onclick="delTareaUni('${t.id}')">${icon('x')}</button>
+  </div>`;
+}
+function renderUni(){
+  document.getElementById('sortBtn').innerHTML = icon('arrows') + ' Orden: ' + (DATA.sortUniAsc ? 'más corta primero' : 'más larga primero');
+  const pend = sortedPendientes();
+  document.getElementById('uniPendList').innerHTML = pend.length ? pend.map(taskHTML).join('') : `<div class="empty-msg">No tienes tareas pendientes. Buen momento para descansar.</div>`;
+  const done = DATA.tasksUni.filter(t=>t.hecha);
+  document.getElementById('uniDoneList').innerHTML = done.length ? done.map(taskHTML).join('') : `<div class="empty-msg">Aún nada marcado como hecho.</div>`;
+
+  const materias = [...new Set(DATA.horario.map(h=>h.materia))];
+  document.getElementById('materiasList').innerHTML = materias.map(m=>`<option value="${escapeHtml(m)}">`).join('');
+}
+
+/* ---------------- HORARIO ---------------- */
+function addClase(){
+  const materia = document.getElementById('hMateria').value.trim();
+  const dia = parseInt(document.getElementById('hDia').value);
+  const inicio = document.getElementById('hInicio').value;
+  const fin = document.getElementById('hFin').value;
+  const lugar = document.getElementById('hLugar').value.trim();
+  if(!materia || !inicio || !fin){ alert('Completa materia, hora inicio y fin.'); return; }
+  DATA.horario.push({id:uid(), materia, dia, inicio, fin, lugar});
+  ['hMateria','hLugar'].forEach(id=>document.getElementById(id).value='');
+  saveData(); renderAll();
+}
+function delClase(id){
+  DATA.horario = DATA.horario.filter(x=>x.id!==id);
+  saveData(); renderAll();
+}
+function renderHorario(){
+  const list = [...DATA.horario].sort((a,b)=> a.dia-b.dia || a.inicio.localeCompare(b.inicio));
+  document.getElementById('claseList').innerHTML = list.length ? list.map(c=>`
+    <div class="clase-list-item">
+      <div><strong>${escapeHtml(c.materia)}</strong><br>
+      <span style="color:var(--ink-light);font-size:11px;">${DIAS[c.dia]} · ${c.inicio}–${c.fin}${c.lugar?' · '+escapeHtml(c.lugar):''}</span></div>
+      <button class="del" onclick="delClase('${c.id}')">${icon('x')}</button>
+    </div>`).join('') : `<div class="empty-msg">Aún no has agregado tu horario de clases.</div>`;
+
+  const dias = [1,2,3,4,5,6,0];
+  let html = '<tr><th>Hora</th>' + dias.map(d=>`<th>${DIAS_CORTO[d]}</th>`).join('') + '</tr>';
+  for(let h=6; h<=21; h++){
+    html += `<tr><td class="mono" style="font-weight:700;">${String(h).padStart(2,'0')}:00</td>`;
+    dias.forEach(d=>{
+      const clases = DATA.horario.filter(c=> c.dia===d && parseInt(c.inicio.split(':')[0])===h );
+      html += `<td>${clases.map(c=>`<div class="clase-block">${escapeHtml(c.materia)}</div>`).join('')}</td>`;
+    });
+    html += '</tr>';
+  }
+  document.getElementById('horarioTable').innerHTML = html;
+}
+
+/* ---------------- TRABAJOS ---------------- */
+function addTrabajo(){
+  const cliente = document.getElementById('tCliente').value.trim();
+  const valor = parseFloat(document.getElementById('tValor').value);
+  const fecha = document.getElementById('tFecha').value || todayISO();
+  const desc = document.getElementById('tDesc').value.trim();
+  if(!cliente || !valor){ alert('Falta cliente o valor.'); return; }
+  DATA.trabajos.push({id:uid(), cliente, valor, fecha, desc, estado:'pendiente', fechaPago:null});
+  ['tCliente','tValor','tFecha','tDesc'].forEach(id=>document.getElementById(id).value='');
+  saveData(); renderAll();
+}
+function liquidarTrabajo(id){
+  const t = DATA.trabajos.find(x=>x.id===id);
+  if(t){ t.estado='pagado'; t.fechaPago = todayISO(); }
+  saveData(); renderAll();
+}
+function delTrabajo(id){
+  DATA.trabajos = DATA.trabajos.filter(x=>x.id!==id);
+  saveData(); renderAll();
+}
+function renderTrabajos(){
+  const pend = DATA.trabajos.filter(t=>t.estado==='pendiente');
+  const pag = DATA.trabajos.filter(t=>t.estado==='pagado');
+  const total = pend.reduce((s,t)=>s+t.valor,0);
+  document.getElementById('totalPendiente').textContent = money(total);
+  document.getElementById('trabajoPendList').innerHTML = pend.length ? pend.map(t=>`
+    <div class="job">
+      <div>
+        <strong>${escapeHtml(t.cliente)}</strong>${t.desc?' · '+escapeHtml(t.desc):''}<br>
+        <span style="font-size:11px;color:var(--ink-light);">${t.fecha}</span><br>
+        <span class="valor">${money(t.valor)}</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <button class="btn small mint" onclick="liquidarTrabajo('${t.id}')">${icon('check','sm')} Liquidar</button>
+        <button class="del" onclick="delTrabajo('${t.id}')">${icon('x')}</button>
+      </div>
+    </div>`).join('') : `<div class="empty-msg">No tienes pagos pendientes.</div>`;
+
+  document.getElementById('trabajoPagadoList').innerHTML = pag.length ? pag.map(t=>`
+    <div class="job pagado">
+      <div>
+        <strong>${escapeHtml(t.cliente)}</strong>${t.desc?' · '+escapeHtml(t.desc):''}<br>
+        <span style="font-size:11px;color:var(--ink-light);">Pagado el ${t.fechaPago}</span><br>
+        <span class="valor">${money(t.valor)}</span>
+      </div>
+      <button class="del" onclick="delTrabajo('${t.id}')">${icon('x')}</button>
+    </div>`).join('') : `<div class="empty-msg">Aún no tienes pagos registrados.</div>`;
+}
+
+/* ---------------- AUTOCUIDADO ---------------- */
+function addSelfcare(){
+  const nombre = document.getElementById('scNombre').value.trim();
+  const categoria = document.getElementById('scCategoria').value;
+  if(!nombre){ alert('Escribe una actividad.'); return; }
+  DATA.selfcare.push({id:uid(), nombre, categoria, hecha:false});
+  document.getElementById('scNombre').value='';
+  saveData(); renderAll();
+}
+function toggleSelfcare(id){
+  const s = DATA.selfcare.find(x=>x.id===id); if(s) s.hecha=!s.hecha;
+  saveData(); renderAll();
+}
+function delSelfcare(id){
+  DATA.selfcare = DATA.selfcare.filter(x=>x.id!==id);
+  saveData(); renderAll();
+}
+function sugerirActividad(){
+  const disponibles = DATA.selfcare.filter(s=>!s.hecha);
+  const box = document.getElementById('suggestBox');
+  box.style.display='flex';
+  if(!disponibles.length){
+    box.innerHTML = 'Agrega actividades a tu lista para poder sugerirte algo.';
+    return;
+  }
+  const pick = disponibles[Math.floor(Math.random()*disponibles.length)];
+  const iconName = pick.categoria==='ocio'?'film':pick.categoria==='hobby'?'palette':'spa';
+  box.innerHTML = icon(iconName) + ` ¿Qué tal una pausa para: "${escapeHtml(pick.nombre)}"?`;
+}
+function renderSelfcare(){
+  const cats = [['ocio','film','Ocio'],['autocuidado','spa','Autocuidado'],['hobby','palette','Hobbies']];
+  let html = '';
+  cats.forEach(([key,ic,label])=>{
+    const items = DATA.selfcare.filter(s=>s.categoria===key);
+    html += `<div class="sc-cat-title">${icon(ic,'sm')} ${label}</div>`;
+    html += items.length ? items.map(s=>`
+      <div class="sc-item ${s.hecha?'done':''}">
+        <input type="checkbox" ${s.hecha?'checked':''} onchange="toggleSelfcare('${s.id}')">
+        <span class="scname" style="flex:1;">${escapeHtml(s.nombre)}</span>
+        <button class="del" onclick="delSelfcare('${s.id}')">${icon('x')}</button>
+      </div>`).join('') : `<div class="empty-msg" style="padding:6px 0;">Nada por aquí todavía.</div>`;
+  });
+  document.getElementById('selfcareLists').innerHTML = html;
+}
+
+/* ---------------- ALERTAS (2 días antes de clase con tarea pendiente) ---------------- */
+function getAlertas(){
+  const alerts = [];
+  const today = new Date(); today.setHours(0,0,0,0);
+  for(let offset=0; offset<=2; offset++){
+    const d = new Date(today); d.setDate(d.getDate()+offset);
+    const dow = d.getDay();
+    const clasesDia = DATA.horario.filter(c=>c.dia===dow);
+    clasesDia.forEach(c=>{
+      const tareaPend = DATA.tasksUni.find(t=> !t.hecha && t.materia && t.materia.toLowerCase()===c.materia.toLowerCase());
+      if(tareaPend){
+        const cuando = offset===0?'hoy':offset===1?'mañana':`en ${offset} días`;
+        alerts.push(`Tienes <strong>${escapeHtml(c.materia)}</strong> ${cuando} y la tarea "<strong>${escapeHtml(tareaPend.nombre)}</strong>" no está lista.`);
+      }
+    });
+  }
+  return [...new Set(alerts)];
+}
+function renderAlerts(){
+  const alerts = getAlertas();
+  const box = document.getElementById('alertBox');
+  if(alerts.length){
+    box.innerHTML = `<div class="alert">${icon('alert','lg')}<div><strong>Alertas de clases próximas</strong><ul>${alerts.map(a=>`<li>${a}</li>`).join('')}</ul></div></div>`;
+  } else {
+    box.innerHTML = `<div class="alert empty">${icon('check','lg')}<div>Todo en orden: no hay tareas pendientes ligadas a tus próximas clases.</div></div>`;
+  }
+}
+
+/* ---------------- DASHBOARD ---------------- */
+function renderDashboard(){
+  const pend = DATA.tasksUni.filter(t=>!t.hecha);
+  const urgentes = pend.filter(t=>{const d=daysUntil(t.fecha); return d!==null && d<=2 && d>=0;});
+  const porCobrar = DATA.trabajos.filter(t=>t.estado==='pendiente').reduce((s,t)=>s+t.valor,0);
+  document.getElementById('statsGrid').innerHTML = `
+    <div class="stat pink"><div class="icwrap">${icon('book')}</div><div class="num">${pend.length}</div><div class="lbl">tareas pendientes</div></div>
+    <div class="stat lav"><div class="icwrap">${icon('alert')}</div><div class="num">${urgentes.length}</div><div class="lbl">urgentes (≤2 días)</div></div>
+    <div class="stat gold"><div class="icwrap">${icon('wallet')}</div><div class="num">${money(porCobrar)}</div><div class="lbl">por cobrar</div></div>
+    <div class="stat mint"><div class="icwrap">${icon('heart')}</div><div class="num">${DATA.selfcare.filter(s=>!s.hecha).length}</div><div class="lbl">ideas de autocuidado</div></div>
+  `;
+  renderAlerts();
+  const top = sortedPendientes().slice(0,5);
+  document.getElementById('dashTaskList').innerHTML = top.length ? top.map(taskHTML).join('') : `<div class="empty-msg">No tienes tareas pendientes.</div>`;
+}
+
+/* ---------------- CALENDARIO ---------------- */
+let calDate = new Date();
+let selectedDay = null;
+function changeMonth(delta){
+  calDate.setMonth(calDate.getMonth()+delta);
+  selectedDay = null;
+  document.getElementById('agendaCard').style.display='none';
+  renderCalendar();
+}
+function renderCalendar(){
+  const year = calDate.getFullYear(), month = calDate.getMonth();
+  document.getElementById('monthLabel').textContent =
+    calDate.toLocaleDateString('es-CO',{month:'long',year:'numeric'});
+  document.getElementById('calDow').innerHTML = ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'].map(d=>`<div class="cal-dow">${d}</div>`).join('');
+
+  const firstDay = new Date(year, month, 1);
+  let startOffset = firstDay.getDay()-1; if(startOffset<0) startOffset=6;
+  const daysInMonth = new Date(year, month+1, 0).getDate();
+  const prevDaysInMonth = new Date(year, month, 0).getDate();
+
+  let cells = [];
+  for(let i=startOffset;i>0;i--) cells.push({day:prevDaysInMonth-i+1, other:true});
+  for(let d=1; d<=daysInMonth; d++) cells.push({day:d, other:false, month, year});
+  while(cells.length % 7 !== 0) cells.push({day: cells.length, other:true});
+
+  const todayStr = todayISO();
+  let html = '';
+  cells.forEach(c=>{
+    if(c.other){ html += `<div class="cal-day other">${c.day}</div>`; return; }
+    const dateStr = `${c.year}-${String(c.month+1).padStart(2,'0')}-${String(c.day).padStart(2,'0')}`;
+    const dow = new Date(dateStr+'T00:00:00').getDay();
+    const nClases = DATA.horario.filter(h=>h.dia===dow).length;
+    const nTareas = DATA.tasksUni.filter(t=>t.fecha===dateStr && !t.hecha).length;
+    const nTrabajos = DATA.trabajos.filter(t=>t.fecha===dateStr).length;
+    const isToday = dateStr===todayStr;
+    const isSel = dateStr===selectedDay;
+    html += `<div class="cal-day ${isToday?'today':''} ${isSel?'selected':''}" onclick="selectDay('${dateStr}')">
+      ${c.day}
+      <div class="dots">
+        ${nClases?`<span class="dot c"></span>`:''}
+        ${nTareas?`<span class="dot t"></span>`:''}
+        ${nTrabajos?`<span class="dot j"></span>`:''}
+      </div>
+    </div>`;
+  });
+  document.getElementById('calGrid').innerHTML = html;
+}
+function selectDay(dateStr){
+  selectedDay = dateStr;
+  renderCalendar();
+  const card = document.getElementById('agendaCard');
+  card.style.display='block';
+  const dow = new Date(dateStr+'T00:00:00').getDay();
+  document.getElementById('agendaTitle').innerHTML = icon('calendar') + ` ${DIAS[dow]}, ${dateStr}`;
+
+  const tareasDia = DATA.tasksUni.filter(t=>t.fecha===dateStr);
+  const trabajosDia = DATA.trabajos.filter(t=>t.fecha===dateStr);
+  let bannerHtml = '';
+  if(tareasDia.length) bannerHtml += `<div class="day-banner">${icon('pin','sm')} Entregas: ${tareasDia.map(t=>escapeHtml(t.nombre)+(t.hecha?' (hecha)':'')).join(' · ')}</div>`;
+  if(trabajosDia.length) bannerHtml += `<div class="day-banner">${icon('wallet','sm')} Trabajos: ${trabajosDia.map(t=>escapeHtml(t.cliente)+' ('+money(t.valor)+')').join(' · ')}</div>`;
+  document.getElementById('agendaBanner').innerHTML = bannerHtml;
+
+  let html = '';
+  HORAS.forEach(h=>{
+    const clasesHora = DATA.horario.filter(c=> c.dia===dow && parseInt(c.inicio.split(':')[0])===h);
+    const manualHora = DATA.eventosManual.filter(e=> e.fecha===dateStr && e.hora===h);
+    html += `<div class="hour-row">
+      <div class="hour-label">${String(h).padStart(2,'0')}:00</div>
+      <div class="hour-content">
+        ${clasesHora.map(c=>`<div class="hour-item">${icon('cap','sm')} ${escapeHtml(c.materia)} (${c.inicio}-${c.fin})</div>`).join('')}
+        ${manualHora.map(e=>`<div class="hour-item manual">${escapeHtml(e.titulo)} <span onclick="delManualEvent('${e.id}')" style="cursor:pointer;">${icon('x','sm')}</span></div>`).join('')}
+        <button class="hour-add" onclick="addManualEvent('${dateStr}', ${h})">${icon('plus','sm')} agregar</button>
+      </div>
+    </div>`;
+  });
+  document.getElementById('agenda').innerHTML = html;
+}
+function addManualEvent(dateStr, hora){
+  const titulo = prompt('¿Qué vas a hacer a las '+String(hora).padStart(2,'0')+':00?');
+  if(!titulo) return;
+  DATA.eventosManual.push({id:uid(), fecha:dateStr, hora, titulo:titulo.trim()});
+  saveData();
+  selectDay(dateStr);
+  renderCalendar();
+}
+function delManualEvent(id){
+  DATA.eventosManual = DATA.eventosManual.filter(e=>e.id!==id);
+  saveData();
+  if(selectedDay) selectDay(selectedDay);
+  renderCalendar();
+}
+
+/* ---------------- RENDER ALL ---------------- */
+function renderAll(){
+  renderDashboard();
+  renderUni();
+  renderHorario();
+  renderTrabajos();
+  renderSelfcare();
+  renderCalendar();
+}
+
+buildStaticUI();
+loadData();
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('sw.js').catch(e=>console.log('SW no registrado', e));
+  });
+}
+</script>
+</body>
+</html>
